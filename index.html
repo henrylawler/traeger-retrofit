@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Traeger Pro 575 → Charcoal Conversion</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #1a1a1a;
+  --bg-card: #232323;
+  --bg-elevated: #2a2a2a;
+  --text: #e8e4e0;
+  --text-muted: #8a8580;
+  --ember: #e8652b;
+  --ember-glow: #ff8c42;
+  --ember-dim: #a04420;
+  --charcoal: #2d2d2d;
+  --metal: #6b6b6b;
+  --metal-light: #999;
+  --blue-air: #5ba4cf;
+  --ash: #888;
+  --radius: 12px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* HEADER */
+.hero {
+  text-align: center;
+  padding: 3rem 1.5rem 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(232,101,43,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero h1 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin-bottom: 0.5rem;
+}
+.hero h1 span { color: var(--ember); }
+.hero p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  max-width: 360px;
+  margin: 0 auto;
+}
+.badge {
+  display: inline-block;
+  background: var(--ember-dim);
+  color: var(--ember-glow);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-bottom: 0.75rem;
+}
+
+/* PHASE TABS */
+.phase-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 0 1rem;
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.phase-tabs::-webkit-scrollbar { display: none; }
+.phase-tab {
+  flex: 0 0 auto;
+  background: var(--bg-card);
+  border: 1.5px solid transparent;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+.phase-tab.active {
+  background: var(--ember);
+  color: #fff;
+  border-color: var(--ember);
+}
+.phase-tab:not(.active):hover {
+  border-color: var(--metal);
+}
+
+/* PROGRESS BAR */
+.progress-bar {
+  height: 3px;
+  background: var(--bg-card);
+  margin: 0 1rem 1.5rem;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--ember), var(--ember-glow));
+  border-radius: 3px;
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* SVG CONTAINER */
+.grill-container {
+  padding: 0 1rem;
+  margin-bottom: 1.5rem;
+}
+.grill-wrapper {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 1.25rem 0.75rem;
+  position: relative;
+  overflow: hidden;
+}
+.grill-wrapper::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: linear-gradient(to top, var(--bg-card), transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+.grill-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* PHASE CONTENT */
+.phase-content {
+  padding: 0 1rem;
+}
+.phase-card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+.phase-number {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ember);
+  margin-bottom: 0.25rem;
+}
+.phase-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.75rem;
+  line-height: 1.2;
+}
+.phase-desc {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.65;
+  margin-bottom: 1rem;
+}
+.phase-desc strong { color: var(--text); font-weight: 600; }
+
+.detail-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.detail-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.detail-list li::before {
+  content: '';
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ember);
+  margin-top: 7px;
+}
+.tip-box {
+  background: rgba(232,101,43,0.08);
+  border-left: 3px solid var(--ember);
+  border-radius: 0 8px 8px 0;
+  padding: 12px 14px;
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+.tip-box strong { color: var(--ember-glow); }
+
+/* NAV BUTTONS */
+.nav-buttons {
+  display: flex;
+  gap: 10px;
+  padding: 0 1rem;
+  margin-bottom: 1.5rem;
+}
+.nav-btn {
+  flex: 1;
+  padding: 14px;
+  border-radius: 10px;
+  border: none;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+.nav-btn.prev {
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+}
+.nav-btn.next {
+  background: var(--ember);
+  color: #fff;
+}
+.nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.nav-btn:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* SHOPPING LIST */
+.shopping-section {
+  padding: 0 1rem 2rem;
+}
+.shopping-card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+.shopping-card h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
+.shopping-subtitle {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+.shop-group-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ember);
+  margin-bottom: 8px;
+  margin-top: 16px;
+}
+.shop-group-label:first-of-type { margin-top: 0; }
+.shop-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-size: 0.82rem;
+}
+.shop-item:last-child { border-bottom: none; }
+.shop-item-name { color: var(--text); }
+.shop-item-price {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.shop-total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 2px solid rgba(255,255,255,0.06);
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+.shop-total .price { color: var(--ember-glow); }
+.tools-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.tool-tag {
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 6px;
+}
+
+/* SVG ANIMATIONS */
+.grill-svg .removable { transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+.grill-svg .addable { transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+.grill-svg .hidden { opacity: 0; transform: translateX(30px); pointer-events: none; }
+.grill-svg .hidden-up { opacity: 0; transform: translateY(-20px); pointer-events: none; }
+.grill-svg .hidden-down { opacity: 0; transform: translateY(20px); pointer-events: none; }
+
+/* Airflow arrows animation */
+@keyframes flowUp {
+  0% { opacity: 0; transform: translateY(8px); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+.airflow-arrow { animation: flowUp 1.8s ease-in-out infinite; }
+.airflow-arrow:nth-child(2) { animation-delay: 0.3s; }
+.airflow-arrow:nth-child(3) { animation-delay: 0.6s; }
+
+@keyframes emberGlow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+.ember-particle { animation: emberGlow 2s ease-in-out infinite; }
+
+@keyframes ashFall {
+  0% { opacity: 0.8; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(15px); }
+}
+.ash-particle { animation: ashFall 2s ease-in infinite; }
+.ash-particle:nth-child(2) { animation-delay: 0.5s; }
+.ash-particle:nth-child(3) { animation-delay: 1s; }
+
+/* Fade in on load */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeInUp 0.5s ease-out both; }
+.fade-in-d1 { animation-delay: 0.1s; }
+.fade-in-d2 { animation-delay: 0.2s; }
+.fade-in-d3 { animation-delay: 0.3s; }
+
+/* Desktop */
+@media (min-width: 640px) {
+  body { max-width: 480px; margin: 0 auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero fade-in">
+  <div class="badge">DIY Conversion Guide</div>
+  <h1>Traeger Pro 575 →<br><span>Charcoal Grill</span></h1>
+  <p>5 phases. One afternoon. Under $60. Turn your pellet grill into a proper charcoal machine.</p>
+</div>
+
+<div class="phase-tabs fade-in fade-in-d1" id="phaseTabs">
+  <button class="phase-tab active" data-phase="0">1 · Strip</button>
+  <button class="phase-tab" data-phase="1">2 · Grate</button>
+  <button class="phase-tab" data-phase="2">3 · Airflow</button>
+  <button class="phase-tab" data-phase="3">4 · Drip</button>
+  <button class="phase-tab" data-phase="4">5 · Height</button>
+</div>
+
+<div class="progress-bar fade-in fade-in-d1">
+  <div class="progress-fill" id="progressFill" style="width: 20%"></div>
+</div>
+
+<div class="grill-container fade-in fade-in-d2">
+  <div class="grill-wrapper">
+    <svg class="grill-svg" viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg" id="grillSvg">
+      <!-- BARREL BODY (always visible) -->
+      <g id="barrel">
+        <!-- Barrel shell -->
+        <path d="M60,60 Q60,30 200,28 Q340,30 340,60 L340,200 Q340,230 200,232 Q60,230 60,200 Z"
+              fill="#3a3a3a" stroke="#555" stroke-width="2"/>
+        <!-- Barrel interior darker -->
+        <path d="M68,64 Q68,38 200,36 Q332,38 332,64 L332,196 Q332,224 200,226 Q68,224 68,196 Z"
+              fill="#252525"/>
+        <!-- Lid line -->
+        <path d="M60,90 Q60,62 200,60 Q340,62 340,90" fill="none" stroke="#555" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <!-- Lid handle -->
+        <rect x="188" y="20" width="24" height="8" rx="4" fill="#555"/>
+        <!-- Legs -->
+        <rect x="85" y="230" width="8" height="40" rx="2" fill="#444"/>
+        <rect x="307" y="230" width="8" height="40" rx="2" fill="#444"/>
+        <!-- Shelf/table on right -->
+        <rect x="340" y="130" width="50" height="4" rx="2" fill="#444"/>
+        <rect x="385" y="134" width="4" height="50" rx="2" fill="#444"/>
+      </g>
+
+      <!-- CHIMNEY (always visible) -->
+      <g id="chimney">
+        <rect x="310" y="10" width="16" height="50" rx="2" fill="#4a4a4a" stroke="#555" stroke-width="1"/>
+        <!-- Chimney cap -->
+        <g id="chimneyCapGroup">
+          <rect x="306" y="6" width="24" height="6" rx="2" fill="#555" id="chimneyCap"/>
+          <text x="268" y="14" font-size="8" fill="transparent" font-weight="600" id="chimneyCapLabel">EXHAUST DAMPER</text>
+        </g>
+      </g>
+
+      <!-- COOKING GRATES (always visible) -->
+      <g id="cookingGrates">
+        <line x1="76" y1="105" x2="324" y2="105" stroke="#777" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="76" y1="110" x2="324" y2="110" stroke="#666" stroke-width="1.5" stroke-dasharray="8,6"/>
+        <line x1="76" y1="115" x2="324" y2="115" stroke="#777" stroke-width="2.5" stroke-linecap="round"/>
+        <text x="200" y="100" text-anchor="middle" font-size="8" fill="#888" font-weight="600" id="grateLabel">COOKING GRATES</text>
+      </g>
+
+      <!-- ========== REMOVABLE PARTS (Phase 1) ========== -->
+      <g id="removables">
+        <!-- Hopper (side box) -->
+        <g id="hopper" class="removable">
+          <path d="M340,70 L390,60 L390,160 L340,165 Z" fill="#3a3a3a" stroke="#555" stroke-width="1.5"/>
+          <text x="365" y="115" text-anchor="middle" font-size="7" fill="#888" transform="rotate(90,365,115)">HOPPER</text>
+          <!-- Pellets inside -->
+          <circle cx="360" cy="80" r="2" fill="#8B6914"/>
+          <circle cx="370" cy="85" r="2" fill="#8B6914"/>
+          <circle cx="365" cy="92" r="2" fill="#8B6914"/>
+          <circle cx="358" cy="96" r="2" fill="#8B6914"/>
+          <circle cx="372" cy="100" r="2" fill="#8B6914"/>
+        </g>
+
+        <!-- Auger tube -->
+        <g id="auger" class="removable">
+          <rect x="240" y="190" width="100" height="12" rx="6" fill="#4a4a4a" stroke="#555" stroke-width="1"/>
+          <text x="290" y="199" text-anchor="middle" font-size="6.5" fill="#888">AUGER + MOTOR</text>
+          <!-- Auger spiral hint -->
+          <line x1="255" y1="192" x2="260" y2="200" stroke="#666" stroke-width="0.8"/>
+          <line x1="270" y1="192" x2="275" y2="200" stroke="#666" stroke-width="0.8"/>
+          <line x1="285" y1="192" x2="290" y2="200" stroke="#666" stroke-width="0.8"/>
+          <line x1="300" y1="192" x2="305" y2="200" stroke="#666" stroke-width="0.8"/>
+          <line x1="315" y1="192" x2="320" y2="200" stroke="#666" stroke-width="0.8"/>
+        </g>
+
+        <!-- Firepot -->
+        <g id="firepot" class="removable">
+          <path d="M175,195 L175,215 Q175,222 200,222 Q225,222 225,215 L225,195 Z" fill="#4a4a4a" stroke="#555" stroke-width="1"/>
+          <text x="200" y="213" text-anchor="middle" font-size="6.5" fill="#888">FIREPOT</text>
+          <!-- Hot rod igniter -->
+          <line x1="185" y1="205" x2="215" y2="205" stroke="#c44" stroke-width="2" stroke-linecap="round"/>
+          <text x="200" y="200" text-anchor="middle" font-size="5" fill="#c44">HOT ROD</text>
+        </g>
+
+        <!-- Controller -->
+        <g id="controller" class="removable">
+          <rect x="345" y="170" width="36" height="24" rx="4" fill="#333" stroke="#555" stroke-width="1"/>
+          <rect x="350" y="174" width="16" height="10" rx="2" fill="#2a4a2a"/>
+          <text x="363" y="190" text-anchor="middle" font-size="5" fill="#888">CTRL</text>
+          <!-- Wire to barrel -->
+          <path d="M345,182 Q330,182 330,195" fill="none" stroke="#666" stroke-width="0.8" stroke-dasharray="3,2"/>
+        </g>
+
+        <!-- Induction fan -->
+        <g id="fan" class="removable">
+          <circle cx="160" cy="210" r="12" fill="#3a3a3a" stroke="#555" stroke-width="1"/>
+          <text x="160" y="213" text-anchor="middle" font-size="5.5" fill="#888">FAN</text>
+          <path d="M155,205 Q160,210 155,215" fill="none" stroke="#666" stroke-width="0.8"/>
+          <path d="M165,205 Q160,210 165,215" fill="none" stroke="#666" stroke-width="0.8"/>
+        </g>
+
+        <!-- Temp probe wiring -->
+        <g id="probeWiring" class="removable">
+          <path d="M100,90 L100,75 Q100,70 110,70 L280,70 Q290,70 290,80 L290,90" fill="none" stroke="#998" stroke-width="1" stroke-dasharray="4,3"/>
+          <circle cx="100" cy="92" r="3" fill="#998"/>
+          <text x="190" y="68" text-anchor="middle" font-size="5.5" fill="#998">TEMP PROBE WIRING</text>
+        </g>
+
+        <!-- Drip tray / heat baffle -->
+        <g id="dripTray" class="removable">
+          <path d="M80,155 L320,155 L315,170 Q200,175 85,170 Z" fill="#4a4a4a" stroke="#555" stroke-width="1" opacity="0.7"/>
+          <text x="200" y="166" text-anchor="middle" font-size="6.5" fill="#888">HEAT BAFFLE / DRIP TRAY</text>
+        </g>
+      </g>
+
+      <!-- ========== CHARCOAL GRATE (Phase 2) ========== -->
+      <g id="charcoalGrate" class="addable" style="opacity:0">
+        <!-- Expanded metal grate -->
+        <rect x="90" y="170" width="220" height="6" rx="1" fill="#666" stroke="#888" stroke-width="1"/>
+        <!-- Mesh pattern -->
+        <line x1="100" y1="171" x2="105" y2="175" stroke="#555" stroke-width="0.6"/>
+        <line x1="115" y1="171" x2="120" y2="175" stroke="#555" stroke-width="0.6"/>
+        <line x1="130" y1="171" x2="135" y2="175" stroke="#555" stroke-width="0.6"/>
+        <line x1="145" y1="171" x2="150" y2="175" stroke="#555" stroke-width="0.6"/>
+        <line x1="160" y1="171" x2="165" y2="175" stroke="#555" stroke-width="0.6"/>
+        <line x1="175" y1="171" x2="180" y2="175" stroke="#555" stroke-width="0.6"/>
+        <line x1="190" y1="171" x2="195" y2="175" stroke="#555" stroke-width="0.6"/>
+        <line x1="205" y1="171" x2="210" y2="175" stroke="#555" stroke-width="0.6"/>
+        <line x1="220" y1="171" x2="225" y2="175" stroke="#555" stroke-width="0.6"/>
+        <line x1="235" y1="171" x2="240" y2="175" stroke="#555" stroke-width="0.6"/>
+        <line x1="250" y1="171" x2="255" y2="175" stroke="#555" stroke-width="0.6"/>
+        <line x1="265" y1="171" x2="270" y2="175" stroke="#555" stroke-width="0.6"/>
+        <line x1="280" y1="171" x2="285" y2="175" stroke="#555" stroke-width="0.6"/>
+        <line x1="295" y1="171" x2="300" y2="175" stroke="#555" stroke-width="0.6"/>
+        <!-- Supports -->
+        <rect x="95" y="176" width="4" height="18" rx="1" fill="#555"/>
+        <rect x="301" y="176" width="4" height="18" rx="1" fill="#555"/>
+        <text x="200" y="167" text-anchor="middle" font-size="7" fill="#aaa" font-weight="600">CHARCOAL GRATE</text>
+        <!-- Charcoal pieces -->
+        <g id="charcoalPieces">
+          <rect x="110" y="162" width="10" height="8" rx="2" fill="#2a2a2a" stroke="#444" stroke-width="0.5"/>
+          <rect x="125" y="160" width="12" height="10" rx="3" fill="#222" stroke="#444" stroke-width="0.5"/>
+          <rect x="142" y="162" width="9" height="8" rx="2" fill="#2a2a2a" stroke="#444" stroke-width="0.5"/>
+          <rect x="156" y="161" width="11" height="9" rx="2" fill="#252525" stroke="#444" stroke-width="0.5"/>
+          <rect x="172" y="162" width="10" height="8" rx="2" fill="#2a2a2a" stroke="#444" stroke-width="0.5"/>
+          <rect x="188" y="160" width="12" height="10" rx="3" fill="#222" stroke="#444" stroke-width="0.5"/>
+          <rect x="205" y="162" width="9" height="8" rx="2" fill="#2a2a2a" stroke="#444" stroke-width="0.5"/>
+          <rect x="220" y="161" width="11" height="9" rx="2" fill="#252525" stroke="#444" stroke-width="0.5"/>
+          <rect x="236" y="162" width="10" height="8" rx="2" fill="#2a2a2a" stroke="#444" stroke-width="0.5"/>
+          <rect x="252" y="160" width="12" height="10" rx="3" fill="#222" stroke="#444" stroke-width="0.5"/>
+          <rect x="269" y="162" width="9" height="8" rx="2" fill="#2a2a2a" stroke="#444" stroke-width="0.5"/>
+          <rect x="283" y="161" width="11" height="9" rx="2" fill="#252525" stroke="#444" stroke-width="0.5"/>
+        </g>
+      </g>
+
+      <!-- ========== AIRFLOW SYSTEM (Phase 3) ========== -->
+      <g id="airflowSystem" class="addable" style="opacity:0">
+        <!-- Intake damper (where auger was) -->
+        <g id="intakeDamper">
+          <rect x="70" y="202" width="30" height="10" rx="2" fill="#555" stroke="#777" stroke-width="1"/>
+          <!-- Sliding plate -->
+          <rect x="72" y="204" width="14" height="6" rx="1" fill="#888"/>
+          <text x="85" y="224" text-anchor="middle" font-size="6.5" fill="#5ba4cf" font-weight="600">INTAKE DAMPER</text>
+          <!-- Arrow pointing in -->
+          <polygon points="58,207 68,207 68,204 58,204" fill="#5ba4cf" opacity="0.7"/>
+          <polygon points="56,210 56,201 48,205.5" fill="#5ba4cf" opacity="0.7"/>
+        </g>
+
+        <!-- Airflow arrows going up -->
+        <g id="airflowArrows">
+          <g class="airflow-arrow">
+            <polygon points="140,190 144,180 148,190" fill="#5ba4cf" opacity="0.5"/>
+          </g>
+          <g class="airflow-arrow">
+            <polygon points="190,190 194,180 198,190" fill="#5ba4cf" opacity="0.5"/>
+          </g>
+          <g class="airflow-arrow">
+            <polygon points="240,190 244,180 248,190" fill="#5ba4cf" opacity="0.5"/>
+          </g>
+          <g class="airflow-arrow" style="animation-delay: 0.15s">
+            <polygon points="140,155 144,145 148,155" fill="#5ba4cf" opacity="0.35"/>
+          </g>
+          <g class="airflow-arrow" style="animation-delay: 0.45s">
+            <polygon points="190,155 194,145 198,155" fill="#5ba4cf" opacity="0.35"/>
+          </g>
+          <g class="airflow-arrow" style="animation-delay: 0.75s">
+            <polygon points="240,155 244,145 248,155" fill="#5ba4cf" opacity="0.35"/>
+          </g>
+          <!-- Up through chimney -->
+          <g class="airflow-arrow" style="animation-delay: 0.2s">
+            <polygon points="316,50 318,40 320,50" fill="#5ba4cf" opacity="0.4"/>
+          </g>
+          <g class="airflow-arrow" style="animation-delay: 0.6s">
+            <polygon points="316,30 318,20 320,30" fill="#5ba4cf" opacity="0.3"/>
+          </g>
+        </g>
+
+        <!-- Chimney cap label -->
+        <text x="268" y="14" text-anchor="end" font-size="7" fill="#5ba4cf" font-weight="600" id="exhaustLabel">EXHAUST DAMPER ↑</text>
+      </g>
+
+      <!-- ========== EMBER GLOW (Phase 3+) ========== -->
+      <g id="emberGlow" class="addable" style="opacity:0">
+        <circle cx="150" cy="165" r="3" fill="#e8652b" class="ember-particle" opacity="0.6"/>
+        <circle cx="180" cy="163" r="2" fill="#ff8c42" class="ember-particle" style="animation-delay:0.5s" opacity="0.5"/>
+        <circle cx="210" cy="165" r="3" fill="#e8652b" class="ember-particle" style="animation-delay:1s" opacity="0.6"/>
+        <circle cx="240" cy="163" r="2" fill="#ff8c42" class="ember-particle" style="animation-delay:0.3s" opacity="0.5"/>
+        <circle cx="270" cy="165" r="3" fill="#e8652b" class="ember-particle" style="animation-delay:0.8s" opacity="0.6"/>
+      </g>
+
+      <!-- ========== ASH CLEANOUT (Phase 4) ========== -->
+      <g id="ashSystem" class="addable" style="opacity:0">
+        <!-- Grease drain repurposed -->
+        <rect x="185" y="226" width="30" height="8" rx="2" fill="#555" stroke="#777" stroke-width="1"/>
+        <text x="200" y="246" text-anchor="middle" font-size="6.5" fill="#aaa" font-weight="600">ASH CLEANOUT</text>
+        <!-- Ash bucket -->
+        <path d="M188,234 L183,254 L217,254 L212,234 Z" fill="#3a3a3a" stroke="#555" stroke-width="1"/>
+        <text x="200" y="249" text-anchor="middle" font-size="5.5" fill="#888">ASH</text>
+        <!-- Falling ash particles -->
+        <circle cx="195" cy="228" r="1.5" fill="#888" class="ash-particle"/>
+        <circle cx="200" cy="228" r="1" fill="#999" class="ash-particle"/>
+        <circle cx="205" cy="228" r="1.5" fill="#888" class="ash-particle"/>
+      </g>
+
+      <!-- ========== SEAR GRATE (Phase 5) ========== -->
+      <g id="searGrate" class="addable" style="opacity:0">
+        <!-- Lower grate -->
+        <line x1="110" y1="145" x2="290" y2="145" stroke="#c97" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="110" y1="149" x2="290" y2="149" stroke="#b86" stroke-width="1.5" stroke-dasharray="8,6"/>
+        <line x1="110" y1="153" x2="290" y2="153" stroke="#c97" stroke-width="2.5" stroke-linecap="round"/>
+        <text x="200" y="141" text-anchor="middle" font-size="7" fill="#c97" font-weight="600">SEAR GRATE (OPTIONAL)</text>
+        <!-- Height indicators -->
+        <line x1="82" y1="105" x2="82" y2="145" stroke="#c97" stroke-width="0.8" stroke-dasharray="2,2"/>
+        <text x="78" y="127" text-anchor="end" font-size="6" fill="#c97">~3"</text>
+        <line x1="82" y1="145" x2="82" y2="170" stroke="#aaa" stroke-width="0.8" stroke-dasharray="2,2"/>
+        <text x="78" y="160" text-anchor="end" font-size="6" fill="#aaa">~2"</text>
+      </g>
+
+      <!-- Height labels (Phase 5) -->
+      <g id="heightLabels" class="addable" style="opacity:0">
+        <line x1="325" y1="105" x2="325" y2="170" stroke="#aaa" stroke-width="0.8" stroke-dasharray="2,2"/>
+        <text x="332" y="127" font-size="6" fill="#aaa">SMOKE</text>
+        <text x="332" y="135" font-size="6" fill="#aaa">ZONE</text>
+        <text x="332" y="150" font-size="6" fill="#c97">SEAR</text>
+        <text x="332" y="158" font-size="6" fill="#c97">ZONE</text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<div class="phase-content" id="phaseContent"></div>
+
+<div class="nav-buttons fade-in fade-in-d3">
+  <button class="nav-btn prev" id="prevBtn" disabled>← Back</button>
+  <button class="nav-btn next" id="nextBtn">Next Phase →</button>
+</div>
+
+<div class="shopping-section fade-in fade-in-d3">
+  <div class="shopping-card">
+    <h3>Shopping List</h3>
+    <p class="shopping-subtitle">Everything you need — one hardware store trip</p>
+
+    <div class="shop-group-label">Materials</div>
+    <div class="shop-item"><span class="shop-item-name">Expanded steel sheet (12"×24")</span><span class="shop-item-price">$15</span></div>
+    <div class="shop-item"><span class="shop-item-name">— or Weber charcoal baskets (×2)</span><span class="shop-item-price">$20</span></div>
+    <div class="shop-item"><span class="shop-item-name">Flat steel plate for intake damper</span><span class="shop-item-price">$8</span></div>
+    <div class="shop-item"><span class="shop-item-name">High-temp silicone sealant</span><span class="shop-item-price">$7</span></div>
+    <div class="shop-item"><span class="shop-item-name">Steel bolts + nuts (assorted)</span><span class="shop-item-price">$5</span></div>
+    <div class="shop-item"><span class="shop-item-name">Secondary grate (optional, for searing)</span><span class="shop-item-price">$12</span></div>
+
+    <div class="shop-total">
+      <span>Total</span>
+      <span class="price">$35 – $52</span>
+    </div>
+
+    <div class="shop-group-label">Tools Needed</div>
+    <div class="tools-list">
+      <span class="tool-tag">Socket set</span>
+      <span class="tool-tag">Drill + bits</span>
+      <span class="tool-tag">Angle grinder</span>
+      <span class="tool-tag">Tin snips</span>
+      <span class="tool-tag">Pliers</span>
+      <span class="tool-tag">Wire brush</span>
+      <span class="tool-tag">Gloves</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const phases = [
+  {
+    number: 'Phase 1 of 5',
+    title: 'Strip It Down',
+    desc: 'Gut the electronics and pellet-feeding system. You\'re removing everything that makes it a "pellet" grill — the controller brain, the auger that feeds pellets, and the ignition system. <strong>Keep all parts</strong> if you ever want to convert back.',
+    items: [
+      'Unplug and remove the controller/motherboard from the hopper',
+      'Pull the hopper box off (4-6 bolts on the side)',
+      'Slide out the auger tube and motor assembly',
+      'Remove the firepot and hot rod igniter',
+      'Disconnect and pull all temp probe wiring',
+      'Remove the induction fan from below',
+      'Take out the heat baffle / drip tray'
+    ],
+    tip: '<strong>Pro tip:</strong> Take photos of every wire connection before disconnecting. Label your bolts in bags by location. Future-you will thank you.'
+  },
+  {
+    number: 'Phase 2 of 5',
+    title: 'Build a Charcoal Grate',
+    desc: 'You need something to hold charcoal <strong>4-6 inches above the barrel floor</strong>. This is the heart of the conversion — getting the coal bed at the right height for proper heat and airflow.',
+    items: [
+      'Option A: Cut expanded steel mesh to fit the barrel width (~$15)',
+      'Option B: Drop in two Weber charcoal baskets side by side (~$20)',
+      'Support the grate on steel angle brackets bolted to barrel sides',
+      'Leave 4-6" clearance below for ash accumulation',
+      'Ensure the grate sits level and can handle 10+ lbs of charcoal'
+    ],
+    tip: '<strong>Expanded metal</strong> is the better long-term choice — it distributes coals more evenly and gives you full barrel coverage. Get 3/4" #9 flattened expanded at the hardware store and cut to fit with tin snips.'
+  },
+  {
+    number: 'Phase 3 of 5',
+    title: 'Solve Airflow',
+    desc: 'Charcoal needs oxygen. You\'ll create a <strong>lower intake</strong> where the auger tube was, and use the existing chimney as your <strong>exhaust damper</strong>. This gives you full temperature control — just like an offset smoker.',
+    items: [
+      'The auger hole becomes your primary air intake — don\'t seal it',
+      'Fabricate a simple sliding plate to cover/uncover the hole',
+      'Optional: drill 4-6 small holes along the bottom for extra airflow',
+      'The chimney\'s existing cap works as your exhaust damper',
+      'Open intake + open exhaust = hot and fast (grilling)',
+      'Closed intake + cracked exhaust = low and slow (smoking)'
+    ],
+    tip: '<strong>Airflow rule:</strong> Intake controls temperature. Exhaust controls smoke. Start with both half open and adjust from there. You\'ll learn your grill\'s sweet spots in 2-3 cooks.'
+  },
+  {
+    number: 'Phase 4 of 5',
+    title: 'Deal with the Drip System',
+    desc: 'The Traeger\'s grease drain is at the bottom of the barrel — <strong>repurpose it as an ash cleanout</strong>. Ash falls through the charcoal grate, collects at the bottom, and you can sweep it out through the drain.',
+    items: [
+      'Keep the existing grease drain hole open at the barrel bottom',
+      'The grease bucket below becomes your ash catch bucket',
+      'After each cook, push ash toward the drain with a grill brush',
+      'Seal any gaps around the drain with high-temp silicone',
+      'Clean ash after every 2-3 cooks to maintain airflow'
+    ],
+    tip: '<strong>Ash management</strong> is the biggest maintenance difference from pellets. Get a small metal ash bucket and keep it under the drain permanently. Takes 2 minutes after each cook.'
+  },
+  {
+    number: 'Phase 5 of 5',
+    title: 'Set Your Grate Heights',
+    desc: 'The stock cooking grates sit high in the barrel — <strong>perfect for smoking</strong> with indirect heat. For searing, add a secondary grate closer to the coals to get into the 500°F+ zone.',
+    items: [
+      'Keep stock grates at original height for smoking (225-275°F zone)',
+      'Add an optional lower grate ~3" above coals for searing',
+      'A round Weber grate or cut-to-fit expanded metal works great',
+      'Two-zone setup: coals on one side, empty on the other',
+      'You now have a smoker AND a searing machine in one grill'
+    ],
+    tip: '<strong>First cook:</strong> Start with a chimney of charcoal, both dampers half open. Let the grill come up to 250°F and hold it for 30 min. You\'re calibrating — learning how your converted grill breathes.'
+  }
+];
+
+let currentPhase = 0;
+
+const phaseContent = document.getElementById('phaseContent');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const progressFill = document.getElementById('progressFill');
+const tabs = document.querySelectorAll('.phase-tab');
+
+function renderPhase(index) {
+  const p = phases[index];
+  phaseContent.style.opacity = '0';
+  phaseContent.style.transform = 'translateY(12px)';
+
+  setTimeout(() => {
+    phaseContent.innerHTML = `
+      <div class="phase-card">
+        <div class="phase-number">${p.number}</div>
+        <h2 class="phase-title">${p.title}</h2>
+        <p class="phase-desc">${p.desc}</p>
+        <ul class="detail-list">
+          ${p.items.map(i => `<li>${i}</li>`).join('')}
+        </ul>
+        ${p.tip ? `<div class="tip-box">${p.tip}</div>` : ''}
+      </div>
+    `;
+    requestAnimationFrame(() => {
+      phaseContent.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+      phaseContent.style.opacity = '1';
+      phaseContent.style.transform = 'translateY(0)';
+    });
+  }, 200);
+}
+
+function updateSVG(index) {
+  // Elements to control
+  const removables = document.querySelectorAll('#removables .removable');
+  const charcoalGrate = document.getElementById('charcoalGrate');
+  const airflowSystem = document.getElementById('airflowSystem');
+  const emberGlow = document.getElementById('emberGlow');
+  const ashSystem = document.getElementById('ashSystem');
+  const searGrate = document.getElementById('searGrate');
+  const heightLabels = document.getElementById('heightLabels');
+  const chimneyCapLabel = document.getElementById('chimneyCapLabel');
+
+  // Phase 0: everything at original state
+  // Phase 1+: removables gone
+  removables.forEach(el => {
+    if (index >= 1) {
+      el.style.opacity = '0';
+      el.style.transform = 'translateX(30px)';
+    } else {
+      el.style.opacity = '1';
+      el.style.transform = 'translateX(0)';
+    }
+  });
+
+  // Phase 0: animate removables highlighting
+  if (index === 0) {
+    removables.forEach((el, i) => {
+      el.style.transition = `all 0.6s cubic-bezier(0.4,0,0.2,1) ${i * 0.08}s`;
+    });
+  }
+
+  // Phase 2+: charcoal grate visible
+  charcoalGrate.style.opacity = index >= 1 ? '1' : '0';
+  charcoalGrate.style.transform = index >= 1 ? 'translateY(0)' : 'translateY(20px)';
+
+  // Phase 3+: airflow system
+  airflowSystem.style.opacity = index >= 2 ? '1' : '0';
+  airflowSystem.style.transform = index >= 2 ? 'translateY(0)' : 'translateY(10px)';
+
+  // Phase 3+: ember glow
+  emberGlow.style.opacity = index >= 2 ? '1' : '0';
+
+  // Chimney cap label
+  chimneyCapLabel.style.fill = index >= 2 ? '#5ba4cf' : 'transparent';
+  chimneyCapLabel.style.transition = 'fill 0.5s ease';
+
+  // Phase 4+: ash system
+  ashSystem.style.opacity = index >= 3 ? '1' : '0';
+  ashSystem.style.transform = index >= 3 ? 'translateY(0)' : 'translateY(10px)';
+
+  // Phase 5: sear grate + labels
+  searGrate.style.opacity = index >= 4 ? '1' : '0';
+  searGrate.style.transform = index >= 4 ? 'translateY(0)' : 'translateY(-10px)';
+  heightLabels.style.opacity = index >= 4 ? '1' : '0';
+}
+
+function updateNav() {
+  prevBtn.disabled = currentPhase === 0;
+  nextBtn.textContent = currentPhase === 4 ? 'Done ✓' : 'Next Phase →';
+  nextBtn.disabled = false;
+
+  progressFill.style.width = `${(currentPhase + 1) * 20}%`;
+
+  tabs.forEach((tab, i) => {
+    tab.classList.toggle('active', i === currentPhase);
+  });
+}
+
+function goToPhase(index) {
+  if (index < 0 || index > 4) return;
+  currentPhase = index;
+  renderPhase(index);
+  updateSVG(index);
+  updateNav();
+}
+
+prevBtn.addEventListener('click', () => goToPhase(currentPhase - 1));
+nextBtn.addEventListener('click', () => {
+  if (currentPhase < 4) goToPhase(currentPhase + 1);
+});
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => goToPhase(parseInt(tab.dataset.phase)));
+});
+
+// Touch swipe support
+let touchStartX = 0;
+let touchEndX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+document.addEventListener('touchend', e => {
+  touchEndX = e.changedTouches[0].screenX;
+  const diff = touchStartX - touchEndX;
+  if (Math.abs(diff) > 60) {
+    if (diff > 0 && currentPhase < 4) goToPhase(currentPhase + 1);
+    else if (diff < 0 && currentPhase > 0) goToPhase(currentPhase - 1);
+  }
+}, { passive: true });
+
+// Init
+renderPhase(0);
+updateSVG(0);
+updateNav();
+</script>
+</body>
+</html>
